@@ -4,7 +4,6 @@ import { caps, programs, schools } from "@/lib/data";
 import { ShareCard } from "@/lib/share-card";
 import type { ProgramType } from "@/lib/types";
 
-export const runtime = "edge";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
