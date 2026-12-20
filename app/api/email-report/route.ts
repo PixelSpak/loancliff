@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
 import { computeGap } from "@/lib/calc";
 import { caps, programs, schools } from "@/lib/data";
-import { renderGapReportPdf } from "@/lib/pdf";
 import { sendGapReportEmail, upsertBrevoContact } from "@/lib/brevo";
 import { checkRateLimit } from "@/lib/rate-limit";
-import type { ProgramType } from "@/lib/types";
+import type { CalcSuccess, ProgramType } from "@/lib/types";
 
 export const runtime = "nodejs";
 
@@ -41,6 +40,19 @@ function parseRequest(value: unknown): EmailReportRequest | null {
 
 function siteUrl() {
   return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://loancliff.com").replace(/\/$/, "");
+}
+
+async function loadReportPdf(request: Request, result: CalcSuccess, schoolId: string, programType: ProgramType) {
+  try {
+    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+    const { env } = getCloudflareContext();
+    const res = await env.ASSETS?.fetch(new URL(`/reports/${schoolId}-${programType}.pdf`, request.url));
+    if (res?.ok) return Buffer.from(await res.arrayBuffer());
+  } catch {
+    // Not running on Cloudflare (local next dev): render on the fly below.
+  }
+  const { renderGapReportPdf } = await import("@/lib/pdf");
+  return renderGapReportPdf(result);
 }
 
 function filenameFor(schoolId: string, programType: ProgramType) {
@@ -84,7 +96,7 @@ export async function POST(request: Request) {
     }
 
     const resultUrl = `${siteUrl()}/cliff/${input.schoolId}/${input.programType}`;
-    const pdf = await renderGapReportPdf(result);
+    const pdf = await loadReportPdf(request, result, input.schoolId, input.programType);
     const pdfBase64 = pdf.toString("base64");
 
     await sendGapReportEmail({

@@ -62,3 +62,9 @@ data/raw/*.csv
 data/raw/*.zip
 !data/raw/coa-overrides.csv
 .gstack/
+
+# Cloudflare
+.open-next
+.wrangler
+.dev.vars
+public/reports

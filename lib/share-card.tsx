@@ -40,7 +40,7 @@ export function ShareCard({ result }: ShareCardProps) {
       {/* Middle: gap number */}
       <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
         <div style={{ fontSize: "22px", color: "#aaa", fontWeight: 500 }}>
-          {result.schoolName} · {result.programLabel}
+          {`${result.schoolName} · ${result.programLabel}`}
         </div>
         <div
           style={{
@@ -54,14 +54,14 @@ export function ShareCard({ result }: ShareCardProps) {
           {fmt(result.totalGap)}
         </div>
         <div style={{ fontSize: "22px", color: "#888", fontWeight: 400 }}>
-          funding gap over {result.lengthYears} years · {fmt(result.gapPerYear)}/yr uncovered
+          {`funding gap over ${result.lengthYears} years · ${fmt(result.gapPerYear)}/yr uncovered`}
         </div>
       </div>
 
       {/* Bottom: citation + CTA */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
         <div style={{ fontSize: "15px", color: "#555" }}>
-          COA {fmt(result.coaPerYear)}/yr − new federal cap {fmt(result.capPerYear)}/yr
+          {`COA ${fmt(result.coaPerYear)}/yr − new federal cap ${fmt(result.capPerYear)}/yr`}
         </div>
         <div
           style={{
